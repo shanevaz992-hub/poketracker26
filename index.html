@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéTracker | Master the Anime</title>
+    <link href="https://fonts.googleapis.com/css2?family=Changa+One&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* THE THEME ENGINE */
+        :root {
+            --pokedex-red: #E3350D; --pokedex-dark: #8B0000;
+            --pokemon-yellow: #FFCC00; --pokemon-blue: #3B4CCA;
+            --bg-deep: #0a0a1a; --text-main: #f3f3f3; --text-muted: #b0b0c0;
+            --glass-bg: rgba(15, 20, 40, 0.8); --glass-border: var(--pokemon-blue);
+            --modal-bg: var(--bg-deep);
+            --bg-image: linear-gradient(to bottom, rgba(10, 10, 26, 0.8), rgba(10, 10, 26, 0.95)), url('https://image.tmdb.org/t/p/original/rOuGm07PxAhjKqlkfcFMNOcsboV.jpg');
+        }
+
+        body.light-mode {
+            --pokedex-red: #E3350D; --pokedex-dark: #CC0000;
+            --pokemon-yellow: #FFB300; --pokemon-blue: #2a3b96;
+            --bg-deep: #f0f4f8; --text-main: #1a1a2e; --text-muted: #4a4a6a;
+            --glass-bg: rgba(255, 255, 255, 0.85); --glass-border: rgba(59, 76, 202, 0.3);
+            --modal-bg: #ffffff;
+            --bg-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.9)), url('https://image.tmdb.org/t/p/original/7kMvXENt8T0A0pWab2nB2gq8s3z.jpg');
+        }
+        
+        body {
+            margin: 0; padding: 0; font-family: 'Poppins', sans-serif; 
+            color: var(--text-main); background-color: var(--bg-deep);
+            background-image: var(--bg-image);
+            background-size: cover; background-position: center; background-attachment: fixed;
+            transition: background-image 0.5s ease, background-color 0.5s ease, color 0.5s ease;
+        }
+
+        nav {
+            display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; 
+            background: linear-gradient(90deg, var(--pokedex-dark), var(--pokedex-red));
+            border-bottom: 4px solid var(--pokemon-yellow); box-shadow: 0 4px 15px rgba(227, 53, 13, 0.5);
+        }
+        .logo { font-family: 'Changa One', sans-serif; font-size: 32px; color: var(--pokemon-yellow); text-shadow: 2px 2px 0px var(--pokemon-blue); margin: 0;}
+        
+        .theme-btn {
+            background: var(--bg-deep); color: var(--text-main);
+            border: 2px solid var(--pokemon-yellow); padding: 8px 16px; border-radius: 20px;
+            font-family: 'Poppins', sans-serif; font-weight: 800; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .theme-btn:hover { transform: scale(1.05); }
+
+        .hero { text-align: center; padding: 40px 20px 20px 20px; }
+        .hero h1 { font-family: 'Changa One', sans-serif; font-size: 54px; margin-bottom: 5px; color: var(--text-main); letter-spacing: 1px; transition: 0.3s;}
+        .hero p { color: var(--pokemon-blue); font-size: 18px; max-width: 600px; margin: 0 auto; font-weight: 800; text-shadow: 0px 1px 2px rgba(255,255,255,0.5);}
+        body:not(.light-mode) .hero p { color: var(--pokemon-yellow); text-shadow: none; }
+        
+        .continue-banner {
+            display: none; width: 90%; max-width: 1000px; margin: 20px auto 40px auto;
+            background: var(--glass-bg); border: 2px solid var(--pokemon-yellow);
+            border-radius: 16px; padding: 25px; box-shadow: 0 10px 40px rgba(0,0,0, 0.2);
+            backdrop-filter: blur(10px); gap: 25px; align-items: center; transition: 0.3s;
+        }
+        .continue-img { width: 250px; height: 140px; object-fit: cover; border-radius: 8px; border: 2px solid #000; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .continue-info { flex: 1; }
+        .continue-tag { color: #00FF7F; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 5px;}
+        body.light-mode .continue-tag { color: #00b359; }
+        .continue-title { font-size: 24px; font-weight: 800; margin: 0 0 10px 0; color: var(--text-main);}
+        .continue-desc { font-size: 13px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 15px;}
+        .resume-btn { background: var(--pokemon-blue); color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: 800; font-family: 'Poppins', sans-serif; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(59, 76, 202, 0.4); }
+        .resume-btn:hover { background: #4b5df0; transform: translateY(-2px); }
+
+        .timeline-section { padding: 0 50px 80px 50px; }
+        .card-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 30px; justify-items: center;}
+        
+        .glass-card {
+            background: var(--glass-bg); border: 2px solid var(--glass-border);
+            border-radius: 12px; padding: 15px; transition: all 0.3s ease; box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            width: 100%; max-width: 300px; box-sizing: border-box; display: flex; flex-direction: column;
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        .glass-card:hover { transform: translateY(-5px); border-color: var(--pokemon-yellow); box-shadow: 0 10px 30px rgba(255, 204, 0, 0.4); }
+        .card-img { width: 100%; height: 350px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; border: 2px solid rgba(0,0,0,0.2);}
+        .tags { font-size: 11px; color: var(--pokemon-blue); font-weight: 800; margin-bottom: 5px; letter-spacing: 1px;}
+        body:not(.light-mode) .tags { color: var(--pokemon-yellow); }
+        .card-title { font-size: 18px; font-weight: 800; margin: 0 0 5px 0; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+        .season-desc { font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 15px; flex-grow: 1;}
+
+        .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: auto;}
+        .action-btn { width: 100%; background: transparent; color: var(--text-main); border: 2px solid var(--pokedex-red); padding: 10px; border-radius: 6px; cursor: pointer; transition: 0.3s; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 800; }
+        .action-btn:hover { background: var(--pokedex-red); color: white;}
+        .action-btn.view-episodes { background: var(--pokemon-blue); border-color: var(--pokemon-blue); color: white;}
+        .action-btn.view-episodes:hover { background: #4b5df0; }
+        .tracked-active { border-color: #00FF7F !important; color: #00FF7F !important; background: rgba(0, 255, 127, 0.1) !important; }
+        body.light-mode .tracked-active { border-color: #00b359 !important; color: #00b359 !important; background: rgba(0, 179, 89, 0.1) !important; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--modal-bg); border: 4px solid var(--pokedex-red); width: 95%; max-width: 900px; height: 85vh; border-radius: 12px; padding: 30px; overflow-y: auto; position: relative; transition: 0.3s; box-sizing: border-box;}
+        .close-btn { position: absolute; top: 15px; right: 20px; background: var(--pokedex-red); color: white; border: none; font-size: 24px; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; font-weight: bold; }
+        
+        .modal-season-overview { font-size: 14px; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 20px;}
+
+        .episode-card { display: flex; gap: 20px; background: rgba(128, 128, 128, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; align-items: center; border-left: 4px solid var(--pokemon-blue); }
+        .ep-img { width: 160px; height: 90px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); background: #000; }
+        .ep-info { flex: 1; }
+        .ep-info h4 { margin: 0 0 5px 0; font-size: 16px; color: var(--text-main); }
+        .ep-info p { margin: 0 0 10px 0; font-size: 12px; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .ep-track-btn { background: transparent; color: var(--text-muted); border: 1px solid rgba(128, 128, 128, 0.5); padding: 5px 12px; border-radius: 4px; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 600; transition: 0.3s;}
+        .ep-tracked-active { background: rgba(0, 255, 127, 0.15); border-color: #00FF7F; color: #00FF7F; }
+        body.light-mode .ep-tracked-active { background: rgba(0, 179, 89, 0.15); border-color: #00b359; color: #00b359; }
+
+        .loader { border: 4px solid rgba(128,128,128,0.2); border-top: 4px solid var(--pokemon-blue); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 40px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status-text { text-align: center; width: 100%; color: var(--pokemon-blue); font-size: 18px; font-weight: bold; }
+        body:not(.light-mode) .status-text { color: var(--pokemon-yellow); }
+
+        /* MOBILE RESPONSIVE CSS */
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .logo { font-size: 24px; }
+            .theme-btn { font-size: 12px; padding: 6px 12px; }
+            .hero { padding: 30px 20px 10px 20px; }
+            .hero h1 { font-size: 36px; }
+            .hero p { font-size: 14px; }
+            .timeline-section { padding: 0 20px 50px 20px; }
+            .card-container { gap: 20px; grid-template-columns: repeat(auto-fill, minmax(100%, 1fr)); }
+            .glass-card { max-width: 100%; }
+            .card-img { height: 280px; }
+            .continue-banner { flex-direction: column; text-align: center; padding: 15px; width: 85%; }
+            .continue-img { width: 100%; height: auto; aspect-ratio: 16/9; }
+            .continue-title { font-size: 20px; }
+            .modal-content { width: 100%; height: 90vh; padding: 20px; border-radius: 12px 12px 0 0; border: none; border-top: 4px solid var(--pokedex-red); align-self: flex-end;}
+            #modal-title { font-size: 24px !important; margin-right: 30px; }
+            .close-btn { top: 10px; right: 10px; width: 35px; height: 35px; font-size: 20px; }
+            .episode-card { flex-direction: column; text-align: left; padding: 12px; gap: 10px; }
+            .ep-img { width: 100%; height: auto; aspect-ratio: 16/9; }
+            .ep-track-btn { width: 100%; padding: 10px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h1 class="logo">POKÉTRACKER</h1>
+        <button id="theme-toggle" class="theme-btn">☀️ Light Mode</button>
+    </nav>
+
+    <div class="hero">
+        <h1>GOTTA TRACK 'EM ALL</h1>
+        <p>Your complete anime database. Powered completely by live TMDB API data.</p>
+    </div>
+
+    <div id="continue-banner-container" style="display: none;"></div>
+
+    <div class="timeline-section">
+        <div class="card-container" id="timeline-container">
+            <div style="width: 100%; text-align: center; grid-column: 1 / -1;">
+                <div class="loader"></div>
+                <p class="status-text">Connecting to Pokédex Global Database...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="episode-modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">X</button>
+            <h2 id="modal-title" style="margin-top:0; font-family: 'Changa One'; font-size: 32px; color: var(--pokemon-blue); letter-spacing: 1px; margin-bottom: 5px;">Loading...</h2>
+            <div id="modal-overview" class="modal-season-overview"></div>
+            <div id="modal-episode-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const TMDB_API_KEY = "5ad4368fe7c85ead64dd0461f1e4b402"; 
+        const POKEMON_TMDB_ID = 60572; 
+
+        // Light/Dark Theme Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        if (localStorage.getItem('pokeTheme') === 'light') {
+            document.body.classList.add('light-mode');
+            themeToggleBtn.innerText = '🌙 Dark Mode';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                localStorage.setItem('pokeTheme', 'light');
+                themeToggleBtn.innerText = '🌙 Dark Mode';
+            } else {
+                localStorage.setItem('pokeTheme', 'dark');
+                themeToggleBtn.innerText = '☀️ Light Mode';
+            }
+        });
+
+        // Tracker Arrays & Memory Safe Check
+        let myTrackedShows = [];
+        let myTrackedEpisodes = [];
+        try {
+            const rawShows = JSON.parse(localStorage.getItem('pokeTrackerData'));
+            const rawEpisodes = JSON.parse(localStorage.getItem('pokeTrackerEpisodes'));
+            myTrackedShows = Array.isArray(rawShows) ? rawShows : [];
+            myTrackedEpisodes = Array.isArray(rawEpisodes) ? rawEpisodes : [];
+        } catch (error) {
+            localStorage.removeItem('pokeTrackerData');
+            localStorage.removeItem('pokeTrackerEpisodes');
+        }
+
+        // THE DIAGNOSTIC ENGINE
+        async function fetchTMDB(url) {
+            let response;
+            try {
+                response = await fetch(url);
+            } catch (networkError) {
+                throw new Error("Network Block Detected: Your internet provider is blocking TMDB. Please turn on a VPN or use Cloudflare 1.1.1.1 to load the data.");
+            }
+            
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.status_message || "Invalid API Key or TMDB Server Error.");
+            }
+            return data;
+        }
+
+        async function loadContinueWatching() {
+            const lastWatched = JSON.parse(localStorage.getItem('pokeLastWatched'));
+            const bannerContainer = document.getElementById('continue-banner-container');
+            
+            if (!lastWatched) {
+                bannerContainer.style.display = 'none';
+                return;
+            }
+
+            try {
+                const seasonData = await fetchTMDB(`https://api.themoviedb.org/3/tv/${POKEMON_TMDB_ID}/season/${lastWatched.s}?api_key=${TMDB_API_KEY}&language=en-US`);
+                const ep = seasonData.episodes.find(e => e.episode_number === lastWatched.e);
+                
+                if (ep) {
+                    const imgUrl = ep.still_path ? `https://image.tmdb.org/t/p/w500${ep.still_path}` : 'https://placehold.co/500x280/0a0a1a/FFCC00?text=No+Image';
+                    const safeTitle = seasonData.name.replace(/'/g, "\\'");
+
+                    bannerContainer.innerHTML = `
+                        <div class="continue-banner" style="display: flex;">
+                            <img src="${imgUrl}" class="continue-img" alt="Episode Thumbnail">
+                            <div class="continue-info">
+                                <div class="continue-tag">Jump Back In • Last Watched</div>
+                                <h2 class="continue-title">Season ${lastWatched.s}, Ep ${ep.episode_number}: ${ep.name}</h2>
+                                <p class="continue-desc">${ep.overview || "No description available."}</p>
+                                <button class="resume-btn" onclick="openModal(${lastWatched.s}, '${safeTitle}')">▶ Open Season Menu</button>
+                            </div>
+                        </div>
+                    `;
+                    bannerContainer.style.display = 'block';
+                }
+            } catch (error) { console.warn("Could not load Continue Watching data."); }
+        }
+
+        async function loadAllSeasons() {
+            const container = document.getElementById('timeline-container');
+            
+            try {
+                const showData = await fetchTMDB(`https://api.themoviedb.org/3/tv/${POKEMON_TMDB_ID}?api_key=${TMDB_API_KEY}&language=en-US`);
+                
+                container.innerHTML = ""; 
+                const validSeasons = showData.seasons.filter(s => s.season_number > 0 && s.season_number <= 25);
+                
+                validSeasons.forEach(season => {
+                    const isAlreadyTracked = myTrackedShows.includes(season.season_number);
+                    const trackBtnClass = isAlreadyTracked ? "action-btn tracked-active" : "action-btn";
+                    const trackBtnText = isAlreadyTracked ? "✅ Season Watched" : "Mark as Watched";
+                    
+                    const posterUrl = season.poster_path ? `https://image.tmdb.org/t/p/w500${season.poster_path}` : `https://placehold.co/500x750/0f0c20/FFCC00?text=Season+${season.season_number}`;
+                    const year = season.air_date ? season.air_date.substring(0, 4) : "Unknown Year";
+                    const safeTitle = season.name.replace(/'/g, "\\'");
+                    const overviewText = season.overview ? season.overview : "Follow Ash and Pikachu as they journey through this exciting chapter of their Pokémon adventure!";
+
+                    container.innerHTML += `
+                        <div class="glass-card">
+                            <img src="${posterUrl}" alt="${season.name}" class="card-img" loading="lazy">
+                            <div class="tags">${season.episode_count} EPISODES • ${year}</div>
+                            <h3 class="card-title" title="${season.name}">${season.name}</h3>
+                            <p class="season-desc">${overviewText}</p>
+                            <div class="btn-group">
+                                <button class="action-btn view-episodes" onclick="openModal(${season.season_number}, '${safeTitle}')">View All Episodes</button>
+                                <button class="${trackBtnClass}" id="btn-${season.season_number}" onclick="trackShow(${season.season_number})">${trackBtnText}</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                container.innerHTML = `
+                    <div style="background: rgba(139,0,0,0.8); padding: 30px; border-radius: 12px; border: 2px solid var(--pokedex-red); text-align: center; width: 100%; max-width: 600px; margin: 0 auto; grid-column: 1 / -1;">
+                        <h3 style="color: white; margin-top:0; font-size: 24px;">🚨 Connection Failed</h3>
+                        <p style="color: var(--pokemon-yellow); font-weight: bold; font-size: 16px;">${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function trackShow(showId) {
+            const button = document.getElementById(`btn-${showId}`);
+            if (!myTrackedShows.includes(showId)) {
+                myTrackedShows.push(showId);
+                button.className = "action-btn tracked-active"; button.innerHTML = "✅ Season Watched";
+            } else {
+                myTrackedShows = myTrackedShows.filter(id => id !== showId);
+                button.className = "action-btn"; button.innerHTML = "Mark as Watched";
+            }
+            localStorage.setItem('pokeTrackerData', JSON.stringify(myTrackedShows));
+        }
+
+        async function openModal(seasonId, seasonTitle) {
+            const modal = document.getElementById('episode-modal');
+            modal.style.display = 'flex';
+            
+            if(window.innerWidth <= 768) { modal.style.alignItems = 'flex-end'; } 
+            else { modal.style.alignItems = 'center'; }
+
+            document.getElementById('modal-title').innerText = `${seasonTitle}`;
+            if(!document.body.classList.contains('light-mode')) {
+                document.getElementById('modal-title').style.color = 'var(--pokemon-yellow)';
+            } else {
+                document.getElementById('modal-title').style.color = 'var(--pokemon-blue)';
+            }
+            
+            document.getElementById('modal-overview').innerText = ""; 
+            const episodeContainer = document.getElementById('modal-episode-list');
+            episodeContainer.innerHTML = '<div class="loader"></div><p class="status-text">Fetching episodes...</p>'; 
+
+            try {
+                const data = await fetchTMDB(`https://api.themoviedb.org/3/tv/${POKEMON_TMDB_ID}/season/${seasonId}?api_key=${TMDB_API_KEY}&language=en-US`);
+
+                document.getElementById('modal-overview').innerText = data.overview ? data.overview : "No official season description available from TMDB.";
+                episodeContainer.innerHTML = ""; 
+
+                if (data.episodes && data.episodes.length > 0) {
+                    data.episodes.forEach(ep => {
+                        const episodeId = `${seasonId}-${ep.episode_number}`; 
+                        const isEpWatched = myTrackedEpisodes.includes(episodeId);
+                        const epBtnClass = isEpWatched ? "ep-track-btn ep-tracked-active" : "ep-track-btn";
+                        const epBtnText = isEpWatched ? "✅ Watched" : "Mark as Watched";
+                        
+                        const imgUrl = ep.still_path ? `https://image.tmdb.org/t/p/w300${ep.still_path}` : 'https://placehold.co/300x170/0a0a1a/FFCC00?text=No+Image';
+                        const description = ep.overview ? ep.overview : "No description available in TMDB database.";
+
+                        episodeContainer.innerHTML += `
+                            <div class="episode-card">
+                                <img src="${imgUrl}" class="ep-img" alt="Episode Image" loading="lazy">
+                                <div class="ep-info">
+                                    <h4>Ep ${ep.episode_number}: ${ep.name}</h4>
+                                    <p>${description}</p>
+                                    <button class="${epBtnClass}" id="ep-btn-${episodeId}" onclick="trackEpisode(${seasonId}, ${ep.episode_number})">${epBtnText}</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    episodeContainer.innerHTML = `<p style="color: var(--pokedex-red);">No episodes found in the database for this season.</p>`;
+                }
+            } catch (error) {
+                episodeContainer.innerHTML = `<p style="color: var(--pokedex-red); font-weight: bold;">${error.message}</p>`;
+            }
+        }
+
+        function closeModal() { document.getElementById('episode-modal').style.display = 'none'; }
+
+        // 🔥 THE BUG FIX 🔥
+        function trackEpisode(seasonId, epNum) {
+            const episodeId = `${seasonId}-${epNum}`;
+            const button = document.getElementById(`ep-btn-${episodeId}`);
+
+            if (!myTrackedEpisodes.includes(episodeId)) {
+                // Add to watched list
+                myTrackedEpisodes.push(episodeId);
+                button.className = "ep-track-btn ep-tracked-active"; button.innerHTML = "✅ Watched";
+                
+                // Save this as the absolute last watched
+                localStorage.setItem('pokeLastWatched', JSON.stringify({s: seasonId, e: epNum}));
+            } else {
+                // Remove from watched list
+                myTrackedEpisodes = myTrackedEpisodes.filter(id => id !== episodeId);
+                button.className = "ep-track-btn"; button.innerHTML = "Mark as Watched";
+                
+                // Rollback logic: Find the previous episode in the array if there is one
+                if (myTrackedEpisodes.length > 0) {
+                    const previousEpisode = myTrackedEpisodes[myTrackedEpisodes.length - 1]; // Grabs the last ID in the list
+                    const parts = previousEpisode.split('-');
+                    localStorage.setItem('pokeLastWatched', JSON.stringify({s: parseInt(parts[0]), e: parseInt(parts[1])}));
+                } else {
+                    // If they unchecked everything, clear the banner
+                    localStorage.removeItem('pokeLastWatched');
+                    document.getElementById('continue-banner-container').style.display = 'none';
+                }
+            }
+            
+            localStorage.setItem('pokeTrackerEpisodes', JSON.stringify(myTrackedEpisodes));
+            loadContinueWatching(); // Instantly update the banner visually
+        }
+
+        loadContinueWatching();
+        loadAllSeasons();
+    </script>
+</body>
+</html>
